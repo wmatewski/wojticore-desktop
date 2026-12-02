@@ -28,7 +28,7 @@ for command_name in pacman sudo sha256sum; do
 done
 
 printf 'Refreshing Arch packages and installing download tools. Review pacman changes before accepting.\n'
-sudo pacman -Syu --needed curl jq
+sudo pacman -Syu --needed curl jq </dev/tty
 for command_name in curl jq; do
   command -v "$command_name" >/dev/null || { echo "Required command not found: $command_name" >&2; exit 1; }
 done
@@ -48,7 +48,7 @@ curl --fail --location --silent --show-error --retry 3 "$url" --output "$package
 echo "$sha  $package" | sha256sum --check --status || { echo 'Package checksum verification failed.' >&2; exit 1; }
 
 printf 'Installing the verified %s release. Review pacman changes before accepting.\n' "$channel"
-sudo pacman -U --needed "$package"
+sudo pacman -U --needed "$package" </dev/tty
 
 printf '\nWojticore Glass is installed. Choose “Glass Desktop” in your login manager.\n'
 printf 'The session uses a separate ~/.config/wojticore-glass/ configuration.\n'
