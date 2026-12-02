@@ -1,80 +1,53 @@
 ---
 import Layout from '../layouts.astro';
 ---
-<Layout title="Installation — Wojticore Desktop">
-  <div class="site-shell"><header class="topnav"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="nav-links"><a href="/#overview">Overview</a><a href="/installation/">Installation</a><a href="/packages/">Packages</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav><a class="button button-primary nav-cta" href="/releases/">Releases</a></header>
-  <main class="page-main"><h1>Install Glass Desktop.</h1><p class="section-copy">The installer supports Arch Linux with Hyprland. It adds a separate login session and leaves your existing Hyprland configuration in place.</p>
-  <h2>Quick install</h2>
-  <div class="install-channel" role="group" aria-label="Installation channel">
-    <button class="button button-primary" type="button" data-channel="stable" aria-pressed="true">Stable</button>
-    <button class="button button-quiet" type="button" data-channel="development" aria-pressed="false">Development</button>
+<Layout title="Installation — Wojticore Desktop" description="Choose the Stable or Development channel and install Wojticore Glass on Arch Linux.">
+  <div class="site-shell">
+    <header class="topnav"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="nav-links" aria-label="Main navigation"><a href="/#overview">Overview</a><a href="/installation/">Installation</a><a href="/packages/">Packages</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav><a class="button button-primary nav-cta" href="/releases/">Releases</a></header>
+    <main class="page-main install-main">
+      <p class="eyebrow">GET STARTED · ARCH LINUX</p>
+      <h1>Your desktop, one command away.</h1>
+      <p class="section-copy">Choose a release channel. We’ll prepare a short command that downloads the installer and passes your choice to it.</p>
+
+      <section class="install-card" aria-labelledby="channel-title">
+        <div class="install-card-top"><div><p class="eyebrow">STEP 01</p><h2 id="channel-title">Choose your channel</h2></div><span class="arch-pill">Arch · x86_64</span></div>
+        <div class="channel-grid" role="group" aria-label="Release channel">
+          <button class="channel-card is-selected" type="button" data-channel="stable" aria-pressed="true"><span class="channel-icon">✦</span><span class="channel-name">Stable</span><span class="channel-copy">Recommended for everyday use. A published release with a verified checksum.</span><span class="channel-badge">RECOMMENDED</span></button>
+          <button class="channel-card" type="button" data-channel="development" aria-pressed="false"><span class="channel-icon dev-icon">↗</span><span class="channel-name">Development</span><span class="channel-copy">The newest development build. Features may change between releases.</span><span class="channel-badge dev-badge">EARLY ACCESS</span></button>
+        </div>
+        <div class="install-result" aria-live="polite">
+          <div class="result-label"><span class="result-step">02</span><div><strong id="result-title">Install Stable</strong><span id="result-description">Downloads the selected release and verifies its SHA-256 checksum.</span></div></div>
+          <div class="command-box"><code id="install-command">bash &lt;(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel stable</code><button class="copy-button" id="copy-command" type="button" aria-label="Copy installation command">Copy</button></div>
+          <p class="result-note">Run this in your terminal as your regular user. The installer will ask before pacman makes system changes.</p>
+        </div>
+      </section>
+
+      <div class="install-notes"><article><span class="note-icon">⌁</span><div><h3>Before you begin</h3><p>Use Arch Linux or an Arch based distribution with a working network connection. The installer checks and verifies the downloaded package.</p></div></article><article><span class="note-icon">◈</span><div><h3>Your setup stays yours</h3><p>Wojticore creates its session configuration in <code>~/.config/wojticore-glass/</code>. Your existing <code>~/.config/hypr/</code> files are preserved.</p></div></article></div>
+      <section class="manual-card"><div><p class="eyebrow">PREFER TO BUILD IT YOURSELF?</p><h2>Build from source</h2><p>Clone the repository and build the native Arch package with makepkg.</p></div><a class="button button-quiet" href="https://github.com/wmatewski/wojticore-desktop">View source ↗</a></section>
+    </main>
+    <footer class="footer"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="footer-links" aria-label="Footer"><a href="/packages/">Packages</a><a href="/releases/">Releases</a><a href="/docs/">Documentation</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav></footer>
   </div>
-  <p class="section-copy channel-description" id="channel-description">Recommended for everyday use. Downloads the latest Stable package and verifies its SHA-256 checksum.</p>
-  <pre class="code-block" id="install-commands" aria-live="polite">set -euo pipefail
-sudo pacman -Syu --needed curl jq
-manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=stable&amp;architecture=x86_64')"
-url="$(jq -er '.packages[0].url' &lt;&lt;&lt;"$manifest")"
-sha="$(jq -er '.packages[0].sha256' &lt;&lt;&lt;"$manifest")"
-file="$(mktemp --suffix=.pkg.tar.zst)"
-trap 'rm -f "$file"' EXIT
-curl -fsSL "$url" -o "$file"
-echo "$sha  $file" | sha256sum -c -
-sudo pacman -U --needed "$file"</pre>
-  <h2>Before you begin</h2><ul><li>Use Arch Linux.</li><li>Install a working Wayland login manager.</li><li>Run the commands as your regular user; pacman will ask for administrator access to install the package and its dependencies.</li><li>The downloaded package is checked against its published SHA-256 checksum before installation.</li></ul>
-  <h2>What installation changes</h2><p>The selected release package is installed with pacman. Your existing <code>~/.config/hypr/</code> configuration is preserved. A new <code>Glass Desktop</code> session appears in the login screen when the display manager discovers the session file.</p>
-  <h2>Manual installation</h2><pre class="code-block">sudo pacman -Syu --needed base-devel git curl
-git clone https://github.com/wmatewski/wojticore-desktop.git
-cd wojticore-desktop
-makepkg -si</pre>
-  <p>Quickshell, Hyprland and the session runtime dependencies are installed through pacman.</p></main>
-  <footer class="footer"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="footer-links"><a href="/packages/">Packages</a><a href="/releases/">Releases</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav></footer></div>
 </Layout>
 
 <script>
-  const commands = {
-    stable: {
-      description: 'Recommended for everyday use. Downloads the latest Stable package and verifies its SHA-256 checksum.',
-      value: `set -euo pipefail
-sudo pacman -Syu --needed curl jq
-manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=stable&architecture=x86_64')"
-url="$(jq -er '.packages[0].url' <<<"$manifest")"
-sha="$(jq -er '.packages[0].sha256' <<<"$manifest")"
-file="$(mktemp --suffix=.pkg.tar.zst)"
-trap 'rm -f "$file"' EXIT
-curl -fsSL "$url" -o "$file"
-echo "$sha  $file" | sha256sum -c -
-sudo pacman -U --needed "$file"`,
-    },
-    development: {
-      description: 'Downloads the latest Development package and verifies its SHA-256 checksum.',
-      value: `set -euo pipefail
-sudo pacman -Syu --needed curl jq
-manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=development&architecture=x86_64')"
-url="$(jq -er '.packages[0].url' <<<"$manifest")"
-sha="$(jq -er '.packages[0].sha256' <<<"$manifest")"
-file="$(mktemp --suffix=.pkg.tar.zst)"
-trap 'rm -f "$file"' EXIT
-curl -fsSL "$url" -o "$file"
-echo "$sha  $file" | sha256sum -c -
-sudo pacman -U --needed "$file"`,
-    },
-  };
-
+  const channels = {
+    stable: { title: 'Install Stable', description: 'Downloads the selected release and verifies its SHA-256 checksum.' },
+    development: { title: 'Install Development', description: 'Downloads the latest development release and verifies its SHA-256 checksum.' },
+  } as const;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-channel]');
-  const output = document.querySelector<HTMLPreElement>('#install-commands');
-  const description = document.querySelector<HTMLParagraphElement>('#channel-description');
-
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const channel = button.dataset.channel as keyof typeof commands;
-      output!.textContent = commands[channel].value;
-      description!.textContent = commands[channel].description;
-      buttons.forEach((item) => {
-        const selected = item === button;
-        item.setAttribute('aria-pressed', String(selected));
-        item.classList.toggle('button-primary', selected);
-        item.classList.toggle('button-quiet', !selected);
-      });
-    });
+  const command = document.querySelector<HTMLElement>('#install-command');
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy-command');
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const channel = button.dataset.channel as keyof typeof channels;
+    command!.textContent = `bash <(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel ${channel}`;
+    document.querySelector('#result-title')!.textContent = channels[channel].title;
+    document.querySelector('#result-description')!.textContent = channels[channel].description;
+    buttons.forEach((item) => { const selected = item === button; item.classList.toggle('is-selected', selected); item.setAttribute('aria-pressed', String(selected)); });
+    copyButton!.textContent = 'Copy';
+  }));
+  copyButton?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(command!.textContent ?? '');
+    copyButton.textContent = 'Copied';
+    window.setTimeout(() => { copyButton.textContent = 'Copy'; }, 1800);
   });
 </script>

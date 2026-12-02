@@ -1,40 +1,49 @@
-# Wojticore Desktop — Glass Desktop
+# Wojticore Glass
 
-Liquid Glass inspired Arch Linux desktop environment built around Hyprland, Quickshell and Qt 6/QML. The repository contains the session, a pacman PKGBUILD, a release API and a static project website.
+Wojticore Glass is an open Arch Linux desktop session built with Hyprland, Quickshell and Qt 6/QML. It brings a top bar, application launcher, dock, settings panel and a separately configured login session.
+
+**Website:** [desktop.wojticore.eu](https://desktop.wojticore.eu) · **Install:** [choose Stable or Development](https://desktop.wojticore.eu/installation/) · **Source:** [GitHub](https://github.com/wmatewski/wojticore-desktop)
+
+## Install a release
+
+Choose Stable (recommended) or Development on the [installation page](https://desktop.wojticore.eu/installation/). The command downloads the matching release manifest, verifies the package SHA-256 checksum, then asks pacman to install it.
+
+```sh
+bash <(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel stable
+```
+
+Run it as your regular user on Arch Linux or an Arch based distribution. Review pacman changes before accepting. Wojticore keeps its session settings in `~/.config/wojticore-glass/` and does not overwrite `~/.config/hypr/`.
 
 ## Repository map
 
-- `packages/` — QML modules for the shell, panels, launcher, UI and settings.
-- `backend/` — stateless Node.js API for health, release and update queries.
-- `frontend/` — Astro site deployed as Cloudflare Worker static assets.
-- `PKGBUILD` — native Arch package definition.
-- `installer/install.sh` — Arch installer that builds and installs the package as a regular user.
-- `cloudbuild/` and `.github/workflows/` — build and publish pipelines.
-- `docs/` — local development, release and manual infrastructure setup.
+| Path | Purpose |
+|---|---|
+| `PKGBUILD` | Native Arch package metadata, dependencies and install paths |
+| `packages/*/files/` | QML modules and isolated Hyprland session assets |
+| `installer/install.sh` | Release installer source; mirrored at `frontend/public/install.sh` |
+| `backend/` | Fastify API for release manifests and update checks |
+| `frontend/` | Astro website and installation guide |
+| `cloudbuild/` | Cloud Run backend build and deployment |
+| `.github/workflows/` | Checks and optional frontend deployment |
+| `docs/` | Project, development, API, release and infrastructure documentation |
 
-## Quick start
+## Development
+
+Requirements: Node.js 26 or newer for the site and API; an Arch Linux system with `base-devel` for package builds. QML runtime checks additionally need Quickshell, Hyprland and a graphical Wayland session.
 
 ```sh
 cd backend && npm ci && npm test && npm run build
-cd ../frontend && npm ci && npm run build
+cd ../frontend && npm ci && npm run check && npm run build
 ```
 
-Build and install the package on Arch Linux with `base-devel`, `git`, and `curl` installed:
+Build the native package on Arch Linux:
 
 ```sh
-makepkg -si
+makepkg -sf
 ```
 
-For a local API using Application Default Credentials, set `RELEASES_BUCKET` and authenticate with `gcloud auth application-default login`. See [development](docs/DEVELOPMENT.md) and [Google Cloud setup](docs/GOOGLE_CLOUD.md).
+Read the [documentation index](docs/README.md) for local setup, architecture, API behavior, release steps and deployment notes. Website installation instructions are also available at `/docs/`.
 
-## Install
+## Project status
 
-```sh
-curl -fsSL https://desktop.wojticore.eu/install.sh | bash
-```
-
-Review the script before running it. It only supports Arch Linux, uses pacman and makepkg, and does not replace your existing Hyprland configuration.
-
-## Status
-
-Alpha. The release API, website and packaging sources are implemented, but no Google Cloud, Cloudflare, DNS, GitHub repository settings or production release were created by this change.
+The project is in alpha. Availability of releases and deployment services depends on the configured GitHub, Google Cloud and Cloudflare environments. The repository does not claim a release or deployment unless it is published and verified.
