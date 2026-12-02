@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Widgets
 import GlassUI
 
 FloatingWindow {
@@ -30,7 +31,7 @@ FloatingWindow {
     GlassCard {
         anchors.fill: parent
         anchors.margins: 4
-        color: "#e1101932"
+        color: Theme.surface
         radius: 20
         ColumnLayout {
             anchors.fill: parent
@@ -44,10 +45,11 @@ FloatingWindow {
                 placeholderTextColor: Theme.muted
                 font.pixelSize: 14
                 onTextChanged: launcher.query = text
-                background: Rectangle { radius: 10; color: "#66333f67"; border.color: Theme.border; border.width: 1 }
+                background: Rectangle { radius: 10; color: Theme.controlSurface; border.color: Theme.border; border.width: 1 }
                 Keys.onEscapePressed: launcher.visible = false
                 Keys.onReturnPressed: {
-                    const first = DesktopEntries.applications.values.find(app => app.name.toLowerCase().includes(launcher.query.toLowerCase()))
+                    const queryText = launcher.query.toLowerCase()
+                    const first = DesktopEntries.applications.values.find(app => app.name.toLowerCase().includes(queryText) || String(app.genericName || "").toLowerCase().includes(queryText))
                     if (first) { first.execute(); launcher.visible = false }
                 }
             }
@@ -59,19 +61,19 @@ FloatingWindow {
                 delegate: Button {
                     required property var modelData
                     property var appEntry: modelData
-                    visible: launcher.query.length === 0 || appEntry.name.toLowerCase().includes(launcher.query.toLowerCase()) || appEntry.genericName.toLowerCase().includes(launcher.query.toLowerCase())
+                    visible: launcher.query.length === 0 || appEntry.name.toLowerCase().includes(launcher.query.toLowerCase()) || String(appEntry.genericName || "").toLowerCase().includes(launcher.query.toLowerCase())
                     width: ListView.view.width
                     height: visible ? 45 : 0
                     onClicked: { appEntry.execute(); launcher.visible = false }
                     contentItem: RowLayout {
-                        Text { text: appEntry.icon || "◈"; color: Theme.text; font.pixelSize: 17; Layout.preferredWidth: 30; horizontalAlignment: Text.AlignHCenter }
+                        IconImage { source: appEntry.icon || "application-x-executable"; implicitWidth: 24; implicitHeight: 24; Layout.preferredWidth: 30 }
                         ColumnLayout {
                             spacing: 1
                             Text { text: appEntry.name; color: Theme.text; font.pixelSize: 13 }
                             Text { text: appEntry.genericName || appEntry.comment; color: Theme.muted; font.pixelSize: 10; elide: Text.ElideRight }
                         }
                     }
-                    background: Rectangle { radius: 9; color: parent.hovered ? "#554b5c91" : "transparent" }
+                    background: Rectangle { radius: 9; color: parent.hovered ? Theme.selectionSurface : "transparent" }
                 }
             }
         }

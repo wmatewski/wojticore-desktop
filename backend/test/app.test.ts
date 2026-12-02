@@ -7,7 +7,7 @@ import type { ReleaseManifest, ReleaseStore } from '../src/releases.js';
 const manifest: ReleaseManifest = {
   version: '0.1.0-alpha.2', channel: 'development', architecture: 'x86_64',
   publishedAt: '2026-11-13T12:00:00Z', packages: [{
-    name: 'glass-shell', version: '0.1.0-alpha.2', url: 'https://downloads.example/glass-shell.rpm', sha256: 'a'.repeat(64),
+    name: 'wojticore-glass', version: '0.1.0-alpha.2', url: 'https://downloads.example/wojticore-glass.pkg.tar.zst', sha256: 'a'.repeat(64),
   }],
 };
 const store = (value: unknown | null | Error): ReleaseStore => ({
@@ -54,7 +54,7 @@ test('Doppler downloads only configured secret names', async () => {
   let requestedSecrets = '';
   globalThis.fetch = async (input) => {
     requestedSecrets = new URL(String(input)).searchParams.get('secrets') ?? '';
-    return new Response(JSON.stringify({ RELEASES_BUCKET: 'test-bucket', RPM_GPG_PRIVATE_KEY: 'must-not-load' }));
+    return new Response(JSON.stringify({ RELEASES_BUCKET: 'test-bucket', UNUSED_PRIVATE_KEY: 'must-not-load' }));
   };
   const env: NodeJS.ProcessEnv = {
     DOPPLER_TOKEN: 'test-token', DOPPLER_PROJECT: 'test-project', DOPPLER_SECRETS: 'RELEASES_BUCKET',
@@ -66,5 +66,5 @@ test('Doppler downloads only configured secret names', async () => {
   }
   assert.equal(requestedSecrets, 'RELEASES_BUCKET');
   assert.equal(env.RELEASES_BUCKET, 'test-bucket');
-  assert.equal(env.RPM_GPG_PRIVATE_KEY, undefined);
+  assert.equal(env.UNUSED_PRIVATE_KEY, undefined);
 });

@@ -22,21 +22,19 @@ To test Doppler startup loading, create a read-only Doppler service token scoped
 
 Astro outputs static files to frontend/dist; Wrangler serves that folder as Worker static assets. The QML preview and wallpaper are visual-only website content. The real desktop shell uses the QML sources under packages/.
 
-## RPM packages
+## Arch package
 
-On Fedora:
+On Arch Linux, install build tools and create/install the package:
 
-    sudo dnf install rpm-build rpm-sign createrepo_c
-    ./scripts/build-rpms.sh
+    sudo pacman -Syu --needed base-devel git curl
+    makepkg -si
 
-Output is written to dist/rpms. The build script scans each packages/*/*.spec, creates a source tarball and builds each package independently. To sign locally, import the RPM GPG key into your GPG keyring and set RPM_SIGNING_KEY_ID before running the build.
-
-glass-session copies the shipped Lua config only when ~/.config/wojticore-glass/hyprland.lua is absent. If an older Glass config exists, it keeps a `.legacy-backup` copy and starts with the supported Lua defaults. It runs `start-hyprland` when available and does not source or rewrite the user's ordinary Hyprland config.
+The package installs the QML modules, an isolated Hyprland Lua configuration, and a login-manager session entry. `glass-session` creates `~/.config/wojticore-glass/hyprland.lua` only when it is absent, then starts Hyprland with that separate file. It leaves the standard `~/.config/hypr/` configuration in place.
 
 ## Quickshell
 
-Install the current Fedora Quickshell package, then test the shell with:
+Install the Arch Quickshell package, then test the shell with:
 
     quickshell -p packages/glass-shell/files/Shell.qml
 
-For local component imports, add each packages/*/files QML directory to QML_IMPORT_PATH, or use the RPM build/install paths described in docs/RELEASING.md. The Meta+Space binding is registered through Hyprland global shortcuts; the dock uses the glass-launcher IPC target.
+For local component imports, add each packages/*/files QML directory to QML_IMPORT_PATH, or install the PKGBUILD. Super+Space opens the application launcher and Super+I opens desktop settings. The launcher lists installed XDG applications, and the dock combines available favorites with open windows. Settings for appearance and the main display are stored by Qt settings and apply to the shell panels.
