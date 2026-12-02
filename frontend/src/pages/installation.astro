@@ -4,11 +4,24 @@ import Layout from '../layouts.astro';
 <Layout title="Installation — Wojticore Desktop">
   <div class="site-shell"><header class="topnav"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="nav-links"><a href="/#overview">Overview</a><a href="/installation/">Installation</a><a href="/packages/">Packages</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav><a class="button button-primary nav-cta" href="/releases/">Releases</a></header>
   <main class="page-main"><h1>Install Glass Desktop.</h1><p class="section-copy">The installer supports Arch Linux with Hyprland. It adds a separate login session and leaves your existing Hyprland configuration in place.</p>
-  <h2>Quick install</h2><pre class="code-block">curl -fsSL https://desktop.wojticore.eu/install.sh -o /tmp/wojticore-install.sh
-less /tmp/wojticore-install.sh
-bash /tmp/wojticore-install.sh</pre>
-  <h2>Before you begin</h2><ul><li>Use Arch Linux.</li><li>Install a working Wayland login manager.</li><li>Run the installer as your regular user; pacman will show the system update plan before makepkg installs the package and its dependencies.</li><li>Review the installer source before running it.</li></ul>
-  <h2>What the installer changes</h2><p>It refreshes Arch package databases, offers the standard full system upgrade, installs build tools, and builds and installs the Wojticore Glass package with pacman. Your existing <code>~/.config/hypr/</code> configuration is preserved. A new <code>Glass Desktop</code> session appears in the login screen when the display manager discovers the session file.</p>
+  <h2>Quick install</h2>
+  <div class="install-channel" role="group" aria-label="Installation channel">
+    <button class="button button-primary" type="button" data-channel="stable" aria-pressed="true">Stable</button>
+    <button class="button button-quiet" type="button" data-channel="development" aria-pressed="false">Development</button>
+  </div>
+  <p class="section-copy channel-description" id="channel-description">Recommended for everyday use. Downloads the latest Stable package and verifies its SHA-256 checksum.</p>
+  <pre class="code-block" id="install-commands" aria-live="polite">set -euo pipefail
+sudo pacman -Syu --needed curl jq
+manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=stable&amp;architecture=x86_64')"
+url="$(jq -er '.packages[0].url' &lt;&lt;&lt;"$manifest")"
+sha="$(jq -er '.packages[0].sha256' &lt;&lt;&lt;"$manifest")"
+file="$(mktemp --suffix=.pkg.tar.zst)"
+trap 'rm -f "$file"' EXIT
+curl -fsSL "$url" -o "$file"
+echo "$sha  $file" | sha256sum -c -
+sudo pacman -U --needed "$file"</pre>
+  <h2>Before you begin</h2><ul><li>Use Arch Linux.</li><li>Install a working Wayland login manager.</li><li>Run the commands as your regular user; pacman will ask for administrator access to install the package and its dependencies.</li><li>The downloaded package is checked against its published SHA-256 checksum before installation.</li></ul>
+  <h2>What installation changes</h2><p>The selected release package is installed with pacman. Your existing <code>~/.config/hypr/</code> configuration is preserved. A new <code>Glass Desktop</code> session appears in the login screen when the display manager discovers the session file.</p>
   <h2>Manual installation</h2><pre class="code-block">sudo pacman -Syu --needed base-devel git curl
 git clone https://github.com/wmatewski/wojticore-desktop.git
 cd wojticore-desktop
@@ -16,3 +29,52 @@ makepkg -si</pre>
   <p>Quickshell, Hyprland and the session runtime dependencies are installed through pacman.</p></main>
   <footer class="footer"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="footer-links"><a href="/packages/">Packages</a><a href="/releases/">Releases</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav></footer></div>
 </Layout>
+
+<script>
+  const commands = {
+    stable: {
+      description: 'Recommended for everyday use. Downloads the latest Stable package and verifies its SHA-256 checksum.',
+      value: `set -euo pipefail
+sudo pacman -Syu --needed curl jq
+manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=stable&architecture=x86_64')"
+url="$(jq -er '.packages[0].url' <<<"$manifest")"
+sha="$(jq -er '.packages[0].sha256' <<<"$manifest")"
+file="$(mktemp --suffix=.pkg.tar.zst)"
+trap 'rm -f "$file"' EXIT
+curl -fsSL "$url" -o "$file"
+echo "$sha  $file" | sha256sum -c -
+sudo pacman -U --needed "$file"`,
+    },
+    development: {
+      description: 'Downloads the latest Development package and verifies its SHA-256 checksum.',
+      value: `set -euo pipefail
+sudo pacman -Syu --needed curl jq
+manifest="$(curl -fsSL 'https://api.desktop.wojticore.eu/v1/releases/latest?channel=development&architecture=x86_64')"
+url="$(jq -er '.packages[0].url' <<<"$manifest")"
+sha="$(jq -er '.packages[0].sha256' <<<"$manifest")"
+file="$(mktemp --suffix=.pkg.tar.zst)"
+trap 'rm -f "$file"' EXIT
+curl -fsSL "$url" -o "$file"
+echo "$sha  $file" | sha256sum -c -
+sudo pacman -U --needed "$file"`,
+    },
+  };
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-channel]');
+  const output = document.querySelector<HTMLPreElement>('#install-commands');
+  const description = document.querySelector<HTMLParagraphElement>('#channel-description');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const channel = button.dataset.channel as keyof typeof commands;
+      output!.textContent = commands[channel].value;
+      description!.textContent = commands[channel].description;
+      buttons.forEach((item) => {
+        const selected = item === button;
+        item.setAttribute('aria-pressed', String(selected));
+        item.classList.toggle('button-primary', selected);
+        item.classList.toggle('button-quiet', !selected);
+      });
+    });
+  });
+</script>
