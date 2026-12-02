@@ -9,7 +9,6 @@ PanelWindow {
     id: panel
     anchors { top: true; left: true; right: true }
     implicitHeight: 48
-    property int activeWorkspace: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
     property var currentTime: new Date()
     color: "transparent"
     exclusionMode: ExclusionMode.Auto
@@ -20,34 +19,41 @@ PanelWindow {
         anchors.fill: parent
         anchors.margins: 7
         radius: 14
-        color: "#bd111a31"
-        border.color: "#438fa8ef"
+        color: Theme.surface
+        border.color: Theme.border
         border.width: 1
 
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 15
             anchors.rightMargin: 15
-            spacing: 20
+            spacing: 14
             Text { text: "◈  Wojticore"; color: Theme.text; font.pixelSize: 13; font.weight: Font.DemiBold }
-            RowLayout {
+            Text {
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 5
-                Repeater {
-                    model: 4
-                    delegate: Button {
-                        required property int index
-                        text: String(index + 1)
-                        implicitWidth: 30
-                        implicitHeight: 28
-                        onClicked: Hyprland.dispatch("workspace " + String(index + 1))
-                        contentItem: Text { text: parent.text; color: Theme.text; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                        background: Rectangle { radius: 8; color: index + 1 === panel.activeWorkspace ? "#7d8798f2" : "transparent" }
-                    }
-                }
+                text: Hyprland.activeToplevel ? Hyprland.activeToplevel.title : "Pulpit"
+                color: Theme.muted
+                font.pixelSize: 12
+                elide: Text.ElideRight
             }
-            Text { text: "◉  ◖  ▰"; color: "#d7def4"; font.pixelSize: 12 }
+            Button {
+                text: "⠿"
+                implicitWidth: 32; implicitHeight: 30
+                onClicked: Quickshell.execDetached({ command: ["quickshell", "ipc", "call", "glass-launcher", "toggle"] })
+                contentItem: Text { text: "⠿"; color: Theme.text; font.pixelSize: 17; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 9; color: parent.hovered ? Theme.hoverSurface : "transparent" }
+                ToolTip.visible: hovered
+                ToolTip.text: "Aplikacje"
+            }
+            Button {
+                text: "⚙"
+                implicitWidth: 32; implicitHeight: 30
+                onClicked: Quickshell.execDetached({ command: ["quickshell", "ipc", "call", "glass-settings", "toggle"] })
+                contentItem: Text { text: "⚙"; color: Theme.text; font.pixelSize: 15; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 9; color: parent.hovered ? Theme.hoverSurface : "transparent" }
+                ToolTip.visible: hovered
+                ToolTip.text: "Ustawienia"
+            }
             Text {
                 text: Qt.formatDateTime(panel.currentTime, "ddd, d MMM  ·  HH:mm")
                 color: Theme.text

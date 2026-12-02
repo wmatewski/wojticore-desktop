@@ -3,15 +3,16 @@ import Layout from '../layouts.astro';
 ---
 <Layout title="Installation — Wojticore Desktop">
   <div class="site-shell"><header class="topnav"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="nav-links"><a href="/#overview">Overview</a><a href="/installation/">Installation</a><a href="/packages/">Packages</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav><a class="button button-primary nav-cta" href="/releases/">Releases</a></header>
-  <main class="page-main"><h1>Install Glass Desktop.</h1><p class="section-copy">The alpha installer supports Fedora Linux with Hyprland. It adds a separate login session and leaves existing desktop environments in place.</p>
+  <main class="page-main"><h1>Install Glass Desktop.</h1><p class="section-copy">The installer supports Arch Linux with Hyprland. It adds a separate login session and leaves your existing Hyprland configuration in place.</p>
   <h2>Quick install</h2><pre class="code-block">curl -fsSL https://desktop.wojticore.eu/install.sh -o /tmp/wojticore-install.sh
 less /tmp/wojticore-install.sh
-sudo bash /tmp/wojticore-install.sh</pre>
-  <h2>Before you begin</h2><ul><li>Use a supported Fedora release.</li><li>Install Hyprland and a working Wayland login manager.</li><li>Review the installer source before running a downloaded shell script.</li></ul>
-  <h2>What the installer changes</h2><p>It configures the Wojticore RPM repository and installs the Glass Desktop packages. Your existing Hyprland, KDE and GNOME configurations are not replaced. A new <code>Glass Desktop</code> session appears in the login screen when the display manager discovers the session file.</p>
-  <h2>Manual installation</h2><pre class="code-block">sudo dnf install 'dnf-command(config-manager)'
-sudo dnf config-manager addrepo --from-repofile=https://storage.googleapis.com/wojticore-desktop-releases-dev-952788006008/repos/stable/wojticore-desktop.repo
-sudo dnf install glass-desktop</pre>
-  <p>The Stable repository contains signed release packages. Development builds are available separately for testing.</p></main>
+bash /tmp/wojticore-install.sh</pre>
+  <h2>Before you begin</h2><ul><li>Use Arch Linux.</li><li>Install a working Wayland login manager.</li><li>Run the installer as your regular user; pacman will show the system update plan before makepkg installs the package and its dependencies.</li><li>Review the installer source before running it.</li></ul>
+  <h2>What the installer changes</h2><p>It refreshes Arch package databases, offers the standard full system upgrade, installs build tools, and builds and installs the Wojticore Glass package with pacman. Your existing <code>~/.config/hypr/</code> configuration is preserved. A new <code>Glass Desktop</code> session appears in the login screen when the display manager discovers the session file.</p>
+  <h2>Manual installation</h2><pre class="code-block">sudo pacman -Syu --needed base-devel git curl
+git clone https://github.com/wmatewski/wojticore-desktop.git
+cd wojticore-desktop
+makepkg -si</pre>
+  <p>Quickshell, Hyprland and the session runtime dependencies are installed through pacman.</p></main>
   <footer class="footer"><a class="brand" href="/"><span class="brand-mark">W</span>Wojticore</a><nav class="footer-links"><a href="/packages/">Packages</a><a href="/releases/">Releases</a><a href="https://github.com/wmatewski/wojticore-desktop">GitHub</a></nav></footer></div>
 </Layout>

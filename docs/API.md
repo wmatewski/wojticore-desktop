@@ -32,7 +32,7 @@ Returns the latest manifest with a SemVer comparison:
           {
             "name": "glass-shell",
             "version": "0.1.0-alpha.2",
-            "url": "https://storage.googleapis.com/wojticore-desktop-releases/repos/development/x86_64/glass-shell.rpm",
+            "url": "https://github.com/wmatewski/wojticore-desktop/releases/download/v0.1.0/wojticore-glass-0.1.0alpha2-1-x86_64.pkg.tar.zst",
             "sha256": "<64 hexadecimal characters>"
           }
         ]
