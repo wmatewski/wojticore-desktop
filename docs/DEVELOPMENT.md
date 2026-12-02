@@ -31,6 +31,8 @@ On Arch Linux, install build tools and create/install the package:
 
 The package installs the QML modules, an isolated Hyprland Lua configuration, and a login-manager session entry. `glass-session` creates `~/.config/wojticore-glass/hyprland.lua` only when it is absent, then starts Hyprland with that separate file. It leaves the standard `~/.config/hypr/` configuration in place.
 
+The release installer accepts `--channel stable` or `--channel development` (Stable is the default). `installer/install.sh` and `frontend/public/install.sh` must remain identical. The installer retrieves the selected x86_64 release manifest, validates its HTTPS artifact URL and checksum, verifies the downloaded package, then installs it with pacman. It installs `curl` and `jq` through pacman when needed.
+
 ## Quickshell
 
 Install the Arch Quickshell package, then test the shell with:
