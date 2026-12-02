@@ -9,7 +9,7 @@ Wojticore Glass is an open Arch Linux desktop session built with Hyprland, Quick
 Choose Stable (recommended) or Development on the [installation page](https://desktop.wojticore.eu/installation/). The command downloads the matching release manifest, verifies the package SHA-256 checksum, then asks pacman to install it.
 
 ```sh
-bash <(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel stable
+curl -fsSL https://desktop.wojticore.eu/install.sh | bash -s -- --channel stable
 ```
 
 Run it as your regular user on Arch Linux or an Arch based distribution. Review pacman changes before accepting. Wojticore keeps its session settings in `~/.config/wojticore-glass/` and does not overwrite `~/.config/hypr/`.
