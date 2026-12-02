@@ -17,7 +17,7 @@ import Layout from '../layouts.astro';
         </div>
         <div class="install-result" aria-live="polite">
           <div class="result-label"><span class="result-step">02</span><div><strong id="result-title">Install Stable</strong><span id="result-description">Downloads the selected release and verifies its SHA-256 checksum.</span></div></div>
-          <div class="command-box"><code id="install-command">bash &lt;(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel stable</code><button class="copy-button" id="copy-command" type="button" aria-label="Copy installation command">Copy</button></div>
+          <div class="command-box"><code id="install-command">curl -fsSL https://desktop.wojticore.eu/install.sh | bash -s -- --channel stable</code><button class="copy-button" id="copy-command" type="button" aria-label="Copy installation command">Copy</button></div>
           <p class="result-note">Run this in your terminal as your regular user. The installer will ask before pacman makes system changes.</p>
         </div>
       </section>
@@ -39,7 +39,7 @@ import Layout from '../layouts.astro';
   const copyButton = document.querySelector<HTMLButtonElement>('#copy-command');
   buttons.forEach((button) => button.addEventListener('click', () => {
     const channel = button.dataset.channel as keyof typeof channels;
-    command!.textContent = `bash <(curl -fsSL https://desktop.wojticore.eu/install.sh) --channel ${channel}`;
+    command!.textContent = `curl -fsSL https://desktop.wojticore.eu/install.sh | bash -s -- --channel ${channel}`;
     document.querySelector('#result-title')!.textContent = channels[channel].title;
     document.querySelector('#result-description')!.textContent = channels[channel].description;
     buttons.forEach((item) => { const selected = item === button; item.classList.toggle('is-selected', selected); item.setAttribute('aria-pressed', String(selected)); });
