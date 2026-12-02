@@ -1,5 +1,5 @@
 pkgname=wojticore-glass
-pkgver=0.1.0alpha1
+pkgver=0.2.1alpha1
 pkgrel=1
 pkgdesc='Wojticore Glass desktop session for Arch Linux and Hyprland'
 arch=('x86_64')

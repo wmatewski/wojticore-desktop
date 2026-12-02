@@ -29,6 +29,12 @@ test('latest release returns the manifest and rejects invalid stored data', asyn
   const invalid = createApp(store({ ...manifest, packages: [{ ...manifest.packages[0], sha256: 'bad' }] }));
   assert.equal((await invalid.inject('/v1/releases/latest?channel=development')).statusCode, 502);
   await invalid.close();
+
+  const rpm = createApp(store({ ...manifest, packages: [{
+    ...manifest.packages[0], name: 'glass-desktop', url: 'https://downloads.example/glass-desktop.rpm',
+  }] }));
+  assert.equal((await rpm.inject('/v1/releases/latest?channel=development')).statusCode, 502);
+  await rpm.close();
 });
 
 test('update check validates inputs and compares semver', async () => {

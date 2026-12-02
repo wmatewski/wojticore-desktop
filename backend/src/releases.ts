@@ -31,15 +31,16 @@ export function isReleaseManifest(value: unknown): value is ReleaseManifest {
   if (item.architecture !== 'x86_64' && item.architecture !== 'aarch64') return false;
   if (typeof item.publishedAt !== 'string' || !Number.isFinite(Date.parse(item.publishedAt))) return false;
   if (item.changelogUrl !== undefined && typeof item.changelogUrl !== 'string') return false;
-  if (!Array.isArray(item.packages)) return false;
+  if (!Array.isArray(item.packages) || item.packages.length !== 1) return false;
   return item.packages.every((pkg: unknown) => {
     if (typeof pkg !== 'object' || pkg === null) return false;
     const artifact = pkg as Record<string, unknown>;
-    return typeof artifact.name === 'string'
+    return artifact.name === 'wojticore-glass'
       && typeof artifact.version === 'string'
       && semver.valid(artifact.version) !== null
+      && artifact.version === item.version
       && typeof artifact.url === 'string'
-      && /^https:\/\//.test(artifact.url)
+      && /^https:\/\/.+\.pkg\.tar\.zst$/.test(artifact.url)
       && typeof artifact.sha256 === 'string'
       && /^[a-f0-9]{64}$/i.test(artifact.sha256);
   });
